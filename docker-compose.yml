@@ -1,0 +1,35 @@
+services:
+  jaleapps-app:
+    build: .
+    container_name: jaleapps-app
+    restart: unless-stopped
+    env_file: .env.production
+    volumes:
+      - sqlite-db:/var/www/html/database
+      - app-storage:/var/www/html/storage
+    networks:
+      - shared
+      - internal
+
+  jaleapps-nginx:
+    image: nginx:1.27-alpine
+    container_name: jaleapps-nginx
+    restart: unless-stopped
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./public:/var/www/html/public:ro
+    depends_on:
+      - jaleapps-app
+    networks:
+      - shared
+      - internal
+
+volumes:
+  sqlite-db:
+  app-storage:
+
+networks:
+  shared:
+    external: true
+  internal:
+    driver: bridge
