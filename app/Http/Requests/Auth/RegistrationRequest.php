@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Helper\EmailHmac;
+use App\Repositories\UserRepository;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
-use App\Repositories\UserRepository;
 
 class RegistrationRequest extends FormRequest
 {
@@ -28,7 +29,7 @@ class RegistrationRequest extends FormRequest
             $email = $this->input('email');
 
             if ($email && !$validator->errors()->has('email')) {
-                $hmac = hash_hmac('sha256', mb_strtolower(trim($email)), config('app.key'));
+                $hmac = EmailHmac::make($email);
 
                 if (app(UserRepository::class)->existsByEmailHmac($hmac)) {
                     $validator->errors()->add('email', __('validation.unique', ['attribute' => 'email']));

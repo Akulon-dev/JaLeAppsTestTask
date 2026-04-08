@@ -20,4 +20,9 @@ class UserRepository
     {
         return User::find($id);
     }
+
+    public function findByEmailHmac(string $hmac): ?User
+    {
+        return User::where('email_hmac', $hmac)->first();
+    }
 }

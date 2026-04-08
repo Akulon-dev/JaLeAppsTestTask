@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\User;
+use App\Helper\EmailHmac;
 use App\Repositories\UserRepository;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 readonly class AuthService
 {
@@ -25,6 +27,22 @@ readonly class AuthService
                 default => null,
             },
         ]);
+
+        $token = $user->createToken('auth')->plainTextToken;
+
+        return ['token' => $token];
+    }
+
+    public function login(array $data): array
+    {
+        $hmac = EmailHmac::make($data['email']);
+        $user = $this->userRepository->findByEmailHmac($hmac);
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => [__('auth.failed')],
+            ]);
+        }
 
         $token = $user->createToken('auth')->plainTextToken;
 

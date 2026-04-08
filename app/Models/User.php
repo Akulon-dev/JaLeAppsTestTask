@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use App\Helper\EmailHmac;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -34,7 +35,7 @@ class User extends Authenticatable
                 : null,
             set: fn(string $value) => [
                 'email_encrypted' => encrypt($value),
-                'email_hmac' => hash_hmac('sha256', mb_strtolower(trim($value)), config('app.key')),
+                'email_hmac' => EmailHmac::make($value),
             ],
         );
     }
